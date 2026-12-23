@@ -2,70 +2,220 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f131a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Beltsville Sunrise Timers</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    :root {
+      --bg: #0f131a;
+      --card: #171d27;
+      --surface: #0f131a;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #f3b25d;
+      --accent-ink: #16120c;
+      --border: #283242;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: #0f131a;
-      color: #eef2f7;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .card {
-      width: 100%;
-      max-width: 580px;
-      background: #171d27;
-      border: 1px solid #283242;
-      border-radius: 14px;
-      padding: 24px;
-    }
-    h1 { margin: 0 0 4px; font-size: 1.2rem; }
-    .sub { margin: 0 0 20px; color: #9aa7b8; font-size: 0.9rem; }
-    .cmd {
+
+    body {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      background: #0f131a;
-      border: 1px solid #283242;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 0.98rem;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        16px
+        max(22px, env(safe-area-inset-bottom))
+        16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      padding: 4px 2px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
       line-height: 1.4;
     }
-    button {
-      flex-shrink: 0;
-      padding: 6px 12px;
-      border: 0;
-      border-radius: 6px;
-      background: #f3b25d;
-      color: #16120c;
-      font-weight: 600;
-      cursor: pointer;
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
     }
-    .error { color: #f87171; font-size: 0.9rem; }
+
+    .pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .pill-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-time {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      word-break: break-word;
+      user-select: all;
+    }
+
+    .status {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+
+    .actions {
+      width: 100%;
+      max-width: 460px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button, a.btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      border: 0;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      min-height: 44px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>Beltsville, MD — Google Assistant Timers</h1>
-    <p class="sub" id="date-label">Loading tomorrow's sunrise...</p>
-    <div id="output"></div>
-  </main>
+  <div class="app">
+    <header class="header">
+      <h1>Beltsville Sunrise Timers</h1>
+      <p class="sub" id="date-meta">39.0296701, -76.9263392 · 8h before tomorrow's sunrise</p>
+    </header>
+
+    <main class="card">
+      <div class="pills">
+        <div class="pill">
+          <div class="pill-label" id="bed-date">Bedtime</div>
+          <div class="pill-time" id="bed-time">--:--</div>
+        </div>
+        <div class="pill">
+          <div class="pill-label" id="wake-date">Wake up</div>
+          <div class="pill-time" id="wake-time">--:--</div>
+        </div>
+      </div>
+
+      <div class="prompt-box" id="prompt-text">Loading tomorrow's sunrise...</div>
+      <div class="status" id="status"></div>
+    </main>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="copy-open-btn" type="button">Copy Prompt &amp; Open Gemini</button>
+    <a class="secondary btn" id="gemini-link" href="https://gemini.google.com/app" rel="noopener">Open Gemini Only</a>
+    <button class="ghost" id="refresh-btn" type="button">Refresh Sunrise Data</button>
+  </div>
 
   <script>
     const LAT = 39.0296701;
     const LNG = -76.9263392;
     const SLEEP_HOURS = 8;
 
-    const outputEl = document.getElementById("output");
-    const dateLabelEl = document.getElementById("date-label");
+    const dateMetaEl = document.getElementById("date-meta");
+    const bedDateEl = document.getElementById("bed-date");
+    const wakeDateEl = document.getElementById("wake-date");
+    const bedTimeEl = document.getElementById("bed-time");
+    const wakeTimeEl = document.getElementById("wake-time");
+    const promptEl = document.getElementById("prompt-text");
+    const statusEl = document.getElementById("status");
+    const copyOpenBtn = document.getElementById("copy-open-btn");
+    const refreshBtn = document.getElementById("refresh-btn");
+
+    let currentPrompt = "";
 
     function format12h(date) {
       return date.toLocaleTimeString("en-US", {
@@ -75,7 +225,7 @@
       });
     }
 
-    function formatDateLabel(date) {
+    function formatShortDate(date) {
       return date.toLocaleDateString("en-US", {
         month: "numeric",
         day: "numeric"
@@ -91,31 +241,14 @@
       return `${y}-${m}-${d}`;
     }
 
-    function makeRow(text) {
-      const row = document.createElement("div");
-      row.className = "cmd";
-
-      const span = document.createElement("span");
-      span.textContent = text;
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = "Copy";
-      btn.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied";
-        setTimeout(() => (btn.textContent = "Copy"), 1500);
-      });
-
-      row.append(span, btn);
-      return row;
-    }
-
-    async function load() {
+    async function loadTimers() {
+      statusEl.className = "status";
+      statusEl.textContent = "";
       const dateStr = getTomorrowDateStr();
+
       try {
         const url = `https://api.sunrise-sunset.org/json?lat=${LAT}&lng=${LNG}&date=${dateStr}&formatted=0`;
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
@@ -124,23 +257,66 @@
         const sunrise = new Date(data.results.sunrise);
         const bedtime = new Date(sunrise.getTime() - SLEEP_HOURS * 3600 * 1000);
 
-        const wakeStr = format12h(sunrise);
         const bedStr = format12h(bedtime);
+        const wakeStr = format12h(sunrise);
 
-        dateLabelEl.textContent =
-          `Bedtime: ${formatDateLabel(bedtime)} (8h before sunrise) · Wake up: ${formatDateLabel(sunrise)} sunrise`;
-        outputEl.innerHTML = "";
-        outputEl.append(
-          makeRow(`Hey Google, set a timer for ${bedStr} titled "Bedtime"`),
-          makeRow(`Hey Google, set a timer for ${wakeStr} titled "Wake up"`)
-        );
+        bedDateEl.textContent = `Bedtime (${formatShortDate(bedtime)})`;
+        wakeDateEl.textContent = `Wake up (${formatShortDate(sunrise)})`;
+        bedTimeEl.textContent = bedStr;
+        wakeTimeEl.textContent = wakeStr;
+
+        currentPrompt = `Set a timer for ${bedStr} titled "Bedtime" and another timer for ${wakeStr} titled "Wake up"`;
+        promptEl.textContent = currentPrompt;
+        dateMetaEl.textContent = `Sunrise ${formatShortDate(sunrise)} (${dateStr}) · 8h sleep window`;
       } catch (err) {
-        dateLabelEl.textContent = "Failed to load sunrise data.";
-        outputEl.innerHTML = `<p class="error">${err.message}</p>`;
+        promptEl.textContent = `Could not load sunrise data (${err.message}).`;
+        statusEl.className = "status err";
+        statusEl.textContent = "Check network connection or tap Refresh.";
       }
     }
 
-    load();
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+
+    copyOpenBtn.addEventListener("click", async () => {
+      if (!currentPrompt) return;
+      try {
+        await copyText(currentPrompt);
+        statusEl.className = "status ok";
+        statusEl.textContent = "Copied prompt. Opening Gemini...";
+      } catch {
+        statusEl.className = "status err";
+        statusEl.textContent = "Clipboard blocked — long-press the prompt box to copy, then open Gemini.";
+        return;
+      }
+
+      // Let clipboard commit before navigating on Android
+      setTimeout(() => {
+        window.location.href = "https://gemini.google.com/app";
+      }, 180);
+    });
+
+    refreshBtn.addEventListener("click", loadTimers);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    loadTimers();
   </script>
 </body>
 </html>
