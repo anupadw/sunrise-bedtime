@@ -1,0 +1,25 @@
+{
+  "name": "Beltsville Sunrise Timers",
+  "short_name": "Sunrise Timers",
+  "description": "Calculates Beltsville sunrise and 8-hour bedtime timer prompt for Gemini.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f131a",
+  "theme_color": "#0f131a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23171d27'/%3E%3Ccircle cx='96' cy='108' r='42' fill='%23f3b25d'/%3E%3Crect x='28' y='128' width='136' height='12' rx='6' fill='%23eef2f7'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='118' fill='%23171d27'/%3E%3Ccircle cx='256' cy='288' r='112' fill='%23f3b25d'/%3E%3Crect x='74' y='342' width='364' height='32' rx='16' fill='%23eef2f7'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
