@@ -2,29 +2,119 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sunrise Bedtime Calculator</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #171d27;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #f3b25d;
+      --border: #283242;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #16120c;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    .bedtime {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body>
-  <p id="out">Loading...</p>
-  <script>
-    const lat = 38.9869; // College Park / Beltsville area
-    const lng = -76.9426;
+  <main class="card">
+    <h1>Sunrise Bedtime Calculator</h1>
+    <p class="sub">Subtracts your sleep target from tomorrow's sunrise.</p>
 
-    async function main() {
-      const tomorrow = new Date(Date.now() + 86400000);
-      const dateStr = tomorrow.toISOString().slice(0, 10);
-      const url = `https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lng}&date=${dateStr}&formatted=0`;
-
-      const res = await fetch(url);
-      const data = await res.json();
-      const sunrise = new Date(data.results.sunrise);
-      const bedtime = new Date(sunrise.getTime() - 8 * 3600 * 1000);
-
-      const fmt = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("out").textContent =
-        `Tomorrow's sunrise: ${fmt(sunrise)} | Target bedtime (8h earlier): ${fmt(bedtime)}`;
-    }
-    main();
-  </script>
-</body>
-</html>
+    <div class="row">
+      <label>
+        Latitude
+        <input id="lat" type="number" step="0.0001" value="38.9869" />
+      </label>
+      <label>
+        Longitude
+        <input id="lng" type="number" step="0.0001" value="-76.9426" />
+      </label>
+      <label>
