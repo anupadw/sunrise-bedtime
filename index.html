@@ -3,118 +3,136 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sunrise Bedtime Calculator</title>
+  <title>Beltsville Sunrise Timers</title>
   <style>
-    :root {
-      --bg: #0f131a;
-      --card: #171d27;
-      --text: #eef2f7;
-      --muted: #9aa7b8;
-      --accent: #f3b25d;
-      --border: #283242;
-    }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 24px;
-      background: var(--bg);
-      color: var(--text);
+      background: #0f131a;
+      color: #eef2f7;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-
     .card {
       width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      max-width: 560px;
+      background: #171d27;
+      border: 1px solid #283242;
       border-radius: 14px;
       padding: 24px;
     }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-    }
-
-    .sub {
-      margin: 0 0 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .row {
+    h1 { margin: 0 0 4px; font-size: 1.2rem; }
+    .sub { margin: 0 0 20px; color: #9aa7b8; font-size: 0.9rem; }
+    .cmd {
       display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f131a;
+      border: 1px solid #283242;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.98rem;
+      line-height: 1.4;
     }
-
-    label {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    input {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
     button {
-      width: 100%;
-      padding: 10px 14px;
+      flex-shrink: 0;
+      padding: 6px 12px;
       border: 0;
-      border-radius: 8px;
-      background: var(--accent);
+      border-radius: 6px;
+      background: #f3b25d;
       color: #16120c;
       font-weight: 600;
-      font-size: 0.95rem;
       cursor: pointer;
     }
-
-    .result {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      line-height: 1.6;
-    }
-
-    .bedtime {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .meta {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    .error { color: #f87171; font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <main class="card">
-    <h1>Sunrise Bedtime Calculator</h1>
-    <p class="sub">Subtracts your sleep target from tomorrow's sunrise.</p>
+    <h1>Beltsville, MD — Google Assistant Timers</h1>
+    <p class="sub" id="date-label">Loading tomorrow's sunrise...</p>
+    <div id="output"></div>
+  </main>
 
-    <div class="row">
-      <label>
-        Latitude
-        <input id="lat" type="number" step="0.0001" value="38.9869" />
-      </label>
-      <label>
-        Longitude
-        <input id="lng" type="number" step="0.0001" value="-76.9426" />
-      </label>
-      <label>
+  <script>
+    const LAT = 39.0348; // Beltsville, MD
+    const LNG = -76.9075;
+    const SLEEP_HOURS = 8;
+
+    const outputEl = document.getElementById("output");
+    const dateLabelEl = document.getElementById("date-label");
+
+    function format12h(date) {
+      return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function getTomorrowDateStr() {
+      const now = new Date();
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const y = t.getFullYear();
+      const m = String(t.getMonth() + 1).padStart(2, "0");
+      const d = String(t.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function makeRow(text) {
+      const row = document.createElement("div");
+      row.className = "cmd";
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Copy";
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      });
+
+      row.append(span, btn);
+      return row;
+    }
+
+    async function load() {
+      const dateStr = getTomorrowDateStr();
+      try {
+        const url = `https://api.sunrise-sunset.org/json?lat=${LAT}&lng=${LNG}&date=${dateStr}&formatted=0`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        if (data.status !== "OK") throw new Error(data.status || "API error");
+
+        const sunrise = new Date(data.results.sunrise);
+        const bedtime = new Date(sunrise.getTime() - SLEEP_HOURS * 3600 * 1000);
+
+        const wakeStr = format12h(sunrise);
+        const bedStr = format12h(bedtime);
+
+        dateLabelEl.textContent = `For ${dateStr} (8 hours before sunrise)`;
+        outputEl.innerHTML = "";
+        outputEl.append(
+          makeRow(`Hey Google, set a timer for ${bedStr} titled "Bedtime"`),
+          makeRow(`Hey Google, set a timer for ${wakeStr} titled "Wake up"`)
+        );
+      } catch (err) {
+        dateLabelEl.textContent = "Failed to load sunrise data.";
+        outputEl.innerHTML = `<p class="error">${err.message}</p>`;
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
