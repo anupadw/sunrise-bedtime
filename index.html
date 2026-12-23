@@ -1,1 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sunrise Bedtime Calculator</title>
+</head>
+<body>
+  <p id="out">Loading...</p>
+  <script>
+    const lat = 38.9869; // College Park / Beltsville area
+    const lng = -76.9426;
 
+    async function main() {
+      const tomorrow = new Date(Date.now() + 86400000);
+      const dateStr = tomorrow.toISOString().slice(0, 10);
+      const url = `https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lng}&date=${dateStr}&formatted=0`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+      const sunrise = new Date(data.results.sunrise);
+      const bedtime = new Date(sunrise.getTime() - 8 * 3600 * 1000);
+
+      const fmt = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("out").textContent =
+        `Tomorrow's sunrise: ${fmt(sunrise)} | Target bedtime (8h earlier): ${fmt(bedtime)}`;
+    }
+    main();
+  </script>
+</body>
+</html>
